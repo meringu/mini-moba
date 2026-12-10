@@ -11,15 +11,14 @@ impl Plugin for InputPlugin {
 }
 
 fn update(
-    camera_query: Query<(&Camera, &mut GlobalTransform)>,
-    window_query: Query<&Window, With<PrimaryWindow>>,
-    buttons: Res<Input<MouseButton>>,
-    mut ev_click: EventWriter<ClickEvent>,
-    mut ev_player: EventWriter<PlayerCommand>,
-    mut touch_evr: EventReader<TouchInput>,
+    camera_query: Single<(&Camera, &GlobalTransform)>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    buttons: Res<ButtonInput<MouseButton>>,
+    mut ev_click: MessageWriter<ClickEvent>,
+    mut ev_player: MessageWriter<PlayerCommand>,
+    mut touch_evr: MessageReader<TouchInput>,
 ) {
-    let (camera, camera_global_transform) = camera_query.single();
-    let window = window_query.single();
+    let (camera, camera_global_transform) = *camera_query;
 
     let mut position = None;
 
@@ -39,11 +38,11 @@ fn update(
 
     // process the latest touch or mouse click
     if let Some(pos) = position {
-        if let Some(ray) = camera.viewport_to_world(camera_global_transform, pos) {
-            if let Some(distance) = ray.intersect_plane(Vec3::ZERO, Vec3::Y) {
+        if let Ok(ray) = camera.viewport_to_world(camera_global_transform, pos) {
+            if let Some(distance) = ray.intersect_plane(Vec3::ZERO, InfinitePlane3d::new(Vec3::Y)) {
                 let point = ray.get_point(distance);
-                ev_click.send(ClickEvent(point));
-                ev_player.send(PlayerCommand::Move(point));
+                ev_click.write(ClickEvent(point));
+                ev_player.write(PlayerCommand::Move(point));
             }
         }
     }

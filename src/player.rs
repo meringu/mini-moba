@@ -8,7 +8,7 @@ impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup)
             .add_systems(Update, update)
-            .add_event::<PlayerCommand>();
+            .add_message::<PlayerCommand>();
     }
 }
 
@@ -17,7 +17,7 @@ struct Player {
     state: PlayerState,
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub enum PlayerCommand {
     Move(Vec3),
 }
@@ -29,44 +29,30 @@ enum PlayerState {
     Moving(Vec3),
 }
 
-#[derive(Bundle, Default)]
-struct PlayerBundle {
-    player: Player,
-    mesh: Handle<Mesh>,
-    material: Handle<StandardMaterial>,
-    transform: Transform,
-    global_transform: GlobalTransform,
-    visibility: Visibility,
-    inherited_visibility: InheritedVisibility,
-    view_visibility: ViewVisibility,
-}
-
 fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let debug_material = materials.add(StandardMaterial {
-        base_color: Color::BLUE,
+        base_color: Color::srgb(0.0, 0.0, 1.0),
         ..Default::default()
     });
 
-    commands.spawn(PlayerBundle {
-        player: Player::default(),
-        mesh: meshes.add(shape::UVSphere::default().into()),
-        material: debug_material,
-        transform: Transform::from_xyz(0.0, 1.0, 0.0),
-
-        ..Default::default()
-    });
+    commands.spawn((
+        Player::default(),
+        Mesh3d(meshes.add(Sphere::new(1.0))),
+        MeshMaterial3d(debug_material),
+        Transform::from_xyz(0.0, 1.0, 0.0),
+    ));
 }
 
 fn update(
-    mut query: Query<(&mut Transform, &mut Player)>,
+    query: Single<(&mut Transform, &mut Player)>,
     time: Res<Time>,
-    mut ev_player: EventReader<PlayerCommand>,
+    mut ev_player: MessageReader<PlayerCommand>,
 ) {
-    let (mut player_transform, mut player) = query.single_mut();
+    let (mut player_transform, mut player) = query.into_inner();
 
     for ev in ev_player.read() {
         match ev {
@@ -87,7 +73,7 @@ fn update(
                 player.state = PlayerState::Idle;
             } else {
                 player_transform.translation +=
-                    delta.clamp_length(0.0, time.delta_seconds() * PLAYER_SPEED);
+                    delta.clamp_length(0.0, time.delta_secs() * PLAYER_SPEED);
             }
         }
     }
