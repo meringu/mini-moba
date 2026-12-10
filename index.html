@@ -1,0 +1,36 @@
+<html>
+
+<head>
+    <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
+    <meta content="utf-8" http-equiv="encoding">
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <title>Mini Moba</title>
+    <style>
+        body {
+            margin: 0px;
+            display: flex;
+            overflow: hidden;
+        }
+
+        canvas {
+            touch-action: none;
+        }
+    </style>
+<link rel="modulepreload" href="/mini-moba-b094c80ec294c20b.js" crossorigin="anonymous" integrity="sha384-wDeKY6e4LQcTMgSiwPfueJuBHza3HB/oysTLOcnXWXNkG3/04JvfdKkSU/eJrFBo"><link rel="preload" href="/mini-moba-8db4ef052775683d_bg.wasm" crossorigin="anonymous" integrity="sha384-OMbXdm7Y/XXJW57dj9zt8+ZVCfb1IxOw+vR+CcOwGaHqbfuU2FoLpMVJ3ju9/au7" as="fetch" type="application/wasm"></head>
+
+<body>
+
+<script type="module">
+import init, * as bindings from '/mini-moba-b094c80ec294c20b.js';
+
+const wasm = await init({ module_or_path: '/mini-moba-8db4ef052775683d_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+
+</html>
